@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Neo Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    :root{
+      --bg1:#0b0f16;
+      --bg2:#141a24;
+      --bg3:#0d382a;
+      --primary:#1ed760;
+      --primary2:#7b61ff;
+      --accent:#14b8a6;
+      --pink:#ff5ca8;
+      --yellow:#ffd166;
+      --text:#ffffff;
+      --muted:#aeb6c7;
+      --card:rgba(255,255,255,0.08);
+      --border:rgba(255,255,255,0.10);
+      --shadow:0 20px 55px rgba(0,0,0,0.35);
+      --danger:#ff4d6d;
+    }
+
+    body.light-theme{
+      --bg1:#f6f8fc;
+      --bg2:#edf2f8;
+      --bg3:#dff7ea;
+      --primary:#16a34a;
+      --primary2:#6366f1;
+      --accent:#0ea5a4;
+      --pink:#ec4899;
+      --yellow:#d97706;
+      --text:#111827;
+      --muted:#5e687b;
+      --card:rgba(255,255,255,0.78);
+      --border:rgba(17,24,39,0.08);
+      --shadow:0 18px 40px rgba(31,41,55,0.10);
+      --danger:#e11d48;
+    }
+
+    body{
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(123,97,255,0.16), transparent 22%),
+        radial-gradient(circle at 85% 10%, rgba(30,215,96,0.15), transparent 22%),
+        radial-gradient(circle at 80% 80%, rgba(20,184,166,0.14), transparent 24%),
+        linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+      overflow-x:hidden;
+      transition:0.35s ease;
+      position:relative;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-20%;
+      background:linear-gradient(120deg, rgba(123,97,255,0.08), rgba(30,215,96,0.07), rgba(255,92,168,0.06));
+      filter:blur(70px);
+      animation:ambient 16s ease-in-out infinite alternate;
+      z-index:-2;
+    }
+
+    @keyframes ambient{
+      0%{transform:translate(-30px,-20px) scale(1);}
+      100%{transform:translate(30px,30px) scale(1.08);}
+    }
+
+    .glass{
+      background:var(--card);
+      border:1px solid var(--border);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .screen{
+      min-height:100vh;
+    }
+
+    .toast{
+      position:fixed;
+      top:18px;
+      right:18px;
+      padding:14px 18px;
+      border-radius:16px;
+      background:rgba(10,10,14,0.94);
+      border:1px solid var(--border);
+      color:#fff;
+      z-index:999;
+      opacity:0;
+      transform:translateY(-10px);
+      transition:0.3s ease;
+      pointer-events:none;
+      font-size:14px;
+    }
+
+    body.light-theme .toast{
+      background:rgba(255,255,255,0.96);
+      color:var(--text);
+    }
+
+    .toast.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    .btn-primary,
+    .btn-small-primary{
+      background:linear-gradient(135deg,var(--primary),#5effa7);
+      color:#07160d;
+      border:none;
+      font-weight:800;
+      cursor:pointer;
+      transition:0.25s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-small-primary:hover{
+      transform:translateY(-2px);
+    }
+
+    .btn-primary{
+      padding:13px 18px;
+      border-radius:999px;
+    }
+
+    .btn-small-primary{
+      padding:10px 14px;
+      border-radius:999px;
+    }
+
+    .btn-secondary{
+      padding:12px 18px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(255,255,255,0.05);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    .icon-btn{
+      width:42px;
+      height:42px;
+      border:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      cursor:pointer;
+      transition:0.25s ease;
+      font-size:17px;
+    }
+
+    .icon-btn:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,0.12);
+    }
+
+    .field,
+    .select,
+    .auth-input{
+      width:100%;
+      padding:13px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.06);
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .section-title h2{
+      font-size:24px;
+    }
+
+    .section-title a{
+      color:#9fe9b9;
+      text-decoration:none;
+      font-size:14px;
+    }
+
+    /* LOGIN */
+    .login-layout{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:1.15fr 0.85fr;
+      gap:24px;
+      padding:28px;
+      align-items:center;
+    }
+
+    .login-left,
+    .login-card{
+      border-radius:32px;
+    }
+
+    .login-left{
+      padding:38px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .login-left::after{
+      content:"";
+      position:absolute;
+      width:260px;
+      height:260px;
+      border-radius:50%;
+      right:-70px;
+      bottom:-70px;
+      background:radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%);
+    }
+
+    .brand-row{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:28px;
+    }
+
+    .brand-logo{
+      width:58px;
+      height:58px;
+      border-radius:20px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:26px;
+      font-weight:800;
+      color:#000;
+    }
+
+    .brand-row h1{
+      font-size:30px;
+      line-height:1;
+    }
+
+    .brand-row p{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .login-left h2{
+      font-size:54px;
+      line-height:1.12;
+      margin-bottom:16px;
+      max-width:650px;
+    }
+
+    .login-left h2 span,
+    .hero-main h2 span,
+    .onboarding-copy h2 span{
+      background:linear-gradient(90deg,var(--primary),#9ee7c7,var(--primary2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .login-left p{
+      font-size:15px;
+      color:#d7dce8;
+      line-height:1.85;
+      max-width:620px;
+      margin-bottom:24px;
+    }
+
+    body.light-theme .login-left p{
+      color:var(--muted);
+    }
+
+    .pill-row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:24px;
+    }
+
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.1);
+      background:rgba(255,255,255,0.06);
+      font-size:13px;
+    }
+
+    .preview-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+    }
+
+    .preview-card{
+      padding:16px;
+      border-radius:22px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.08);
+      min-height:140px;
+    }
+
+    .preview-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      background:rgba(255,255,255,0.08);
+      margin-bottom:12px;
+    }
+
+    .preview-card h4{
+      font-size:15px;
+      margin-bottom:8px;
+    }
+
+    .preview-card p{
+      font-size:12px;
+      line-height:1.6;
+      color:var(--muted);
+      margin:0;
+    }
+
+    .login-card{
+      padding:34px;
+    }
+
+    .login-card-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .login-card h3{
+      font-size:28px;
+      margin-bottom:6px;
+    }
+
+    .login-card .sub{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .auth-group{
+      margin-bottom:16px;
+    }
+
+    .auth-group label{
+      display:block;
+      margin-bottom:8px;
+      font-size:14px;
+    }
+
+    .auth-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin:10px 0 18px;
+      flex-wrap:wrap;
+    }
+
+    .auth-row span{
+      font-size:13px;
+      color:#9fe9b9;
+    }
+
+    .check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .social-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .social-btn{
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.1);
+      background:rgba(255,255,255,0.05);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    .demo-note{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    /* ONBOARDING */
+    .onboarding-wrap{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:24px;
+      padding:28px;
+      align-items:center;
+    }
+
+    .onboarding-copy,
+    .onboarding-card{
+      border-radius:30px;
+    }
+
+    .onboarding-copy{
+      padding:36px;
+    }
+
+    .step-tag{
+      display:inline-block;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.06);
+      font-size:13px;
+      margin-bottom:14px;
+    }
+
+    .onboarding-copy h2{
+      font-size:48px;
+      line-height:1.15;
+      margin-bottom:14px;
+      max-width:640px;
+    }
+
+    .onboarding-copy p{
+      color:#d4d9e5;
+      line-height:1.8;
+      max-width:620px;
+      font-size:15px;
+      margin-bottom:20px;
+    }
+
+    body.light-theme .onboarding-copy p{
+      color:var(--muted);
+    }
+
+    .onboarding-progress{
+      display:flex;
+      gap:10px;
+      margin-top:18px;
+    }
+
+    .progress-dot{
+      width:42px;
+      height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.12);
+    }
+
+    .progress-dot.active{
+      background:var(--primary);
+    }
+
+    .onboarding-card{
+      padding:30px;
+    }
+
+    .option-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+
+    .option-card{
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      cursor:pointer;
+      transition:0.25s ease;
+    }
+
+    .option-card:hover{
+      transform:translateY(-3px);
+    }
+
+    .option-card.active{
+      outline:2px solid var(--primary);
+      background:rgba(255,255,255,0.08);
+    }
+
+    .option-card h4{
+      font-size:15px;
+      margin-bottom:6px;
+    }
+
+    .option-card p{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .onboarding-actions{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-top:22px;
+      flex-wrap:wrap;
+    }
+
+    /* APP */
+    .app-shell{
+      display:flex;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      width:290px;
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:22px 18px;
+      border-right:1px solid rgba(255,255,255,0.08);
+      z-index:50;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:24px;
+    }
+
+    .logo{
+      width:52px;
+      height:52px;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      font-weight:800;
+      color:#000;
+    }
+
+    .brand h1{
+      font-size:24px;
+      line-height:1;
+    }
+
+    .brand p{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .nav-title{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      color:#8992a5;
+      margin:18px 0 10px;
+      padding-left:8px;
+    }
+
+    .nav{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .nav a{
+      text-decoration:none;
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-size:14px;
+      transition:0.25s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active{
+      background:rgba(255,255,255,0.08);
+      transform:translateX(3px);
+    }
+
+    .side-box{
+      margin-top:22px;
+      padding:18px;
+      border-radius:22px;
+    }
+
+    .side-box h3{
+      font-size:18px;
+      margin-bottom:8px;
+    }
+
+    .side-box p{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+      margin-bottom:14px;
+    }
+
+    .main{
+      flex:1;
+      padding:24px 28px 130px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:24px;
+    }
+
+    .top-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .menu-btn{
+      display:none;
+      width:42px;
+      height:42px;
+      border:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      cursor:pointer;
+    }
+
+    .search-wrap{
+      position:relative;
+    }
+
+    .search-wrap input{
+      width:360px;
+      padding:13px 16px 13px 42px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.06);
+      color:var(--text);
+      outline:none;
+    }
+
+    .search-icon{
+      position:absolute;
+      left:15px;
+      top:50%;
+      transform:translateY(-50%);
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .profile-pill{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+    }
+
+    .avatar{
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--primary2),var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight:700;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.25fr 0.95fr;
+      gap:18px;
+      margin-bottom:24px;
+    }
+
+    .hero-main,
+    .panel,
+    .stat-card,
+    .card,
+    .recent-card,
+    .mini-player,
+    .song-modal-content,
+    .room-main-card,
+    .chat-card,
+    .room-side-card{
+      border-radius:28px;
+    }
+
+    .hero-main{
+      padding:28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero-main::before{
+      content:"";
+      position:absolute;
+      width:280px;
+      height:280px;
+      border-radius:50%;
+      right:-80px;
+      top:-80px;
+      background:radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+    }
+
+    .tiny-tag{
+      color:#9fe9b9;
+      font-size:13px;
+      margin-bottom:10px;
+      font-weight:600;
+    }
+
+    .hero-main h2{
+      font-size:42px;
+      line-height:1.15;
+      margin-bottom:12px;
+      max-width:650px;
+    }
+
+    .hero-main p{
+      color:#d2d7e3;
+      line-height:1.8;
+      max-width:640px;
+      margin-bottom:18px;
+      font-size:15px;
+    }
+
+    body.light-theme .hero-main p{
+      color:var(--muted);
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .chip{
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.07);
+      color:var(--text);
+      cursor:pointer;
+      font-size:13px;
+      transition:0.25s ease;
+    }
+
+    .chip:hover{
+      background:var(--primary);
+      color:#07160d;
+    }
+
+    .status-badge{
+      display:inline-block;
+      padding:10px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.08);
+      font-size:13px;
+    }
+
+    .hero-side{
+      display:grid;
+      gap:18px;
+    }
+
+    .panel{
+      padding:22px;
+    }
+
+    .panel p{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .panel h3{
+      font-size:24px;
+      margin-bottom:4px;
+    }
+
+    .panel span{
+      color:#9fe9b9;
+      font-size:14px;
+    }
+
+    .wave{
+      display:flex;
+      align-items:flex-end;
+      gap:6px;
+      height:60px;
+      margin-top:18px;
+    }
+
+    .wave span{
+      width:8px;
+      background:var(--primary);
+      border-radius:999px;
+      display:block;
+      animation:bounce 1s infinite ease-in-out;
+    }
+
+    .wave span:nth-child(1){height:20px;animation-delay:0s;}
+    .wave span:nth-child(2){height:38px;animation-delay:.1s;}
+    .wave span:nth-child(3){height:54px;animation-delay:.2s;}
+    .wave span:nth-child(4){height:36px;animation-delay:.3s;}
+    .wave span:nth-child(5){height:24px;animation-delay:.4s;}
+
+    @keyframes bounce{
+      0%,100%{transform:scaleY(1);}
+      50%{transform:scaleY(1.45);}
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+      margin-bottom:24px;
+    }
+
+    .stat-card{
+      padding:18px;
+    }
+
+    .stat-label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .stat-value{
+      font-size:30px;
+      font-weight:800;
+      margin-bottom:4px;
+    }
+
+    .stat-sub{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .section{
+      margin-bottom:24px;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+
+    .mood-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:16px;
+    }
+
+    .mood-card{
+      border-radius:24px;
+      min-height:155px;
+      padding:20px;
+      cursor:pointer;
+      transition:0.25s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .mood-card:hover{
+      transform:translateY(-5px) scale(1.01);
+    }
+
+    .mood-card.active{
+      outline:3px solid rgba(255,255,255,0.95);
+    }
+
+    .mood-card::after{
+      content:"";
+      position:absolute;
+      right:-24px;
+      bottom:-24px;
+      width:100px;
+      height:100px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.14);
+    }
+
+    .mood-card h3{
+      font-size:22px;
+      margin-bottom:8px;
+      position:relative;
+      z-index:2;
+    }
+
+    .mood-card p{
+      font-size:14px;
+      line-height:1.6;
+      position:relative;
+      z-index:2;
+    }
+
+    .mood-happy{background:linear-gradient(135deg,#ffd54f,#ff9800); color:#1c1c1c;}
+    .mood-sad{background:linear-gradient(135deg,#456ea2,#2c3e50);}
+    .mood-focus{background:linear-gradient(135deg,#7b2ff7,#3f51b5);}
+    .mood-gym{background:linear-gradient(135deg,#ff416c,#ff4b2b);}
+
+    .card{
+      padding:20px;
+    }
+
+    .playlist-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .playlist-top small{
+      color:var(--muted);
+    }
+
+    .playlist-filter{
+      width:100%;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.06);
+      color:var(--text);
+      margin-bottom:12px;
+      outline:none;
+    }
+
+    .playlist-list{
+      list-style:none;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:360px;
+      overflow:auto;
+    }
+
+    .playlist-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 14px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.05);
+      transition:0.25s ease;
+      cursor:pointer;
+    }
+
+    .playlist-item:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,0.08);
+    }
+
+    .song-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+      flex:1;
+    }
+
+    .song-index{
+      color:#9fe9b9;
+      min-width:28px;
+      font-weight:700;
+    }
+
+    .song-meta{
+      min-width:0;
+    }
+
+    .song-meta strong{
+      display:block;
+      font-size:14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .song-meta span{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .song-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .heart-btn{
+      background:none;
+      border:none;
+      cursor:pointer;
+      font-size:18px;
+      color:#d0d3da;
+    }
+
+    .heart-btn.active{
+      color:var(--danger);
+      transform:scale(1.1);
+    }
+
+    .song-time{
+      font-size:13px;
+      color:var(--muted);
+      min-width:38px;
+      text-align:right;
+    }
+
+    .recent-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:14px;
+    }
+
+    .recent-card{
+      padding:14px;
+      cursor:pointer;
+      transition:0.25s ease;
+    }
+
+    .recent-card:hover{
+      transform:translateY(-4px);
+    }
+
+    .cover{
+      width:100%;
+      height:130px;
+      border-radius:18px;
+      background:linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:38px;
+      margin-bottom:12px;
+    }
+
+    .recent-card h4{
+      font-size:15px;
+      margin-bottom:4px;
+    }
+
+    .recent-card p{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .mini-player{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      width:min(1160px, calc(100% - 26px));
+      padding:14px 18px;
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      align-items:center;
+      gap:16px;
+      z-index:70;
+    }
+
+    .player-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .player-cover{
+      width:56px;
+      height:56px;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#07160d;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .player-text h4{
+      font-size:14px;
+      margin-bottom:2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .player-text p{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .player-center{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .control-btn{
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      border:none;
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .play-main{
+      width:48px;
+      height:48px;
+      background:var(--primary);
+      color:#07160d;
+      font-weight:800;
+    }
+
+    .player-right{
+      display:flex;
+      justify-content:flex-end;
+    }
+
+    .volume-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .volume-slider{
+      width:120px;
+      accent-color:var(--primary);
+    }
+
+    /* ROOM SCREEN */
+    .room-wrap{
+      min-height:100vh;
+      padding:24px 28px 40px;
+    }
+
+    .room-topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:22px;
+    }
+
+    .room-title h2{
+      font-size:34px;
+      margin-bottom:4px;
+    }
+
+    .room-title p{
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .room-layout{
+      display:grid;
+      grid-template-columns:1.15fr 0.85fr;
+      gap:18px;
+    }
+
+    .room-main-card{
+      padding:24px;
+    }
+
+    .room-now{
+      display:grid;
+      grid-template-columns:220px 1fr;
+      gap:18px;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .room-cover{
+      width:100%;
+      aspect-ratio:1/1;
+      border-radius:24px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2),var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:58px;
+      color:#07160d;
+      font-weight:800;
+    }
+
+    .room-now h3{
+      font-size:30px;
+      margin-bottom:6px;
+    }
+
+    .room-now p{
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+
+    .room-controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .vote-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .vote-card{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.05);
+    }
+
+    .vote-card h4{
+      font-size:15px;
+      margin-bottom:6px;
+    }
+
+    .vote-card p{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:10px;
+    }
+
+    .vote-bar{
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      overflow:hidden;
+      background:rgba(255,255,255,0.08);
+      margin-bottom:10px;
+    }
+
+    .vote-bar span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,var(--primary),var(--accent));
+    }
+
+    .chat-card,
+    .room-side-card{
+      padding:20px;
+    }
+
+    .chat-list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-bottom:14px;
+      max-height:320px;
+      overflow:auto;
+    }
+
+    .chat-msg{
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.05);
+    }
+
+    .chat-msg strong{
+      display:block;
+      font-size:13px;
+      margin-bottom:4px;
+    }
+
+    .chat-msg span{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .chat-input-row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .chat-input-row input{
+      flex:1;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.06);
+      color:var(--text);
+      outline:none;
+    }
+
+    .participants{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .participant{
+      padding:12px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.05);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .mini-avatar{
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--primary2),var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:12px;
+      font-weight:700;
+      color:#fff;
+    }
+
+    .reaction-cloud{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .reaction-bubble{
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+      font-size:13px;
+    }
+
+    .song-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.62);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:120;
+    }
+
+    .song-modal.show{
+      display:flex;
+    }
+
+    .song-modal-content{
+      width:min(760px,100%);
+      padding:24px;
+      position:relative;
+    }
+
+    .close-modal{
+      position:absolute;
+      right:16px;
+      top:16px;
+      width:40px;
+      height:40px;
+      border:none;
+      border-radius:50%;
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      cursor:pointer;
+      font-size:18px;
+    }
+
+    .modal-grid{
+      display:grid;
+      grid-template-columns:240px 1fr;
+      gap:20px;
+    }
+
+    .modal-cover{
+      width:100%;
+      aspect-ratio:1/1;
+      border-radius:24px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2),var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:60px;
+      color:#07160d;
+      font-weight:800;
+    }
+
+    .modal-info h2{
+      font-size:30px;
+      margin-bottom:6px;
+    }
+
+    .modal-info .artist{
+      color:#9fe9b9;
+      font-size:15px;
+      margin-bottom:12px;
+    }
+
+    .modal-tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .modal-tag{
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+      font-size:12px;
+    }
+
+    .modal-desc{
+      color:#d6d9e2;
+      line-height:1.8;
+      font-size:14px;
+      margin-bottom:16px;
+    }
+
+    body.light-theme .modal-desc{
+      color:var(--muted);
+    }
+
+    .modal-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .modal-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+
+    .modal-stat{
+      padding:14px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.05);
+      text-align:center;
+    }
+
+    .modal-stat strong{
+      display:block;
+      font-size:18px;
+      margin-bottom:4px;
+    }
+
+    .modal-stat span{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    @media (max-width:1150px){
+      .login-layout,
+      .onboarding-wrap,
+      .hero,
+      .grid-2,
+      .grid-3,
+      .room-layout,
+      .room-now,
+      .modal-grid{
+        grid-template-columns:1fr;
+      }
+
+      .stats{
+        grid-template-columns:repeat(2,1fr);
+      }
+
+      .preview-grid{
+        grid-template-columns:1fr;
+      }
+
+      .mini-player{
+        grid-template-columns:1fr;
+      }
+
+      .player-center{
+        justify-content:center;
+      }
+
+      .player-right{
+        justify-content:flex-start;
+      }
+    }
+
+    @media (max-width:860px){
+      .sidebar{
+        position:fixed;
+        left:0;
+        top:0;
+        transform:translateX(-100%);
+        width:290px;
+      }
+
+      .sidebar.open{
+        transform:translateX(0);
+      }
+
+      .menu-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+      }
+
+      .main,
+      .room-wrap{
+        padding:20px 16px 150px;
+      }
+
+      .search-wrap input{
+        width:100%;
+      }
+
+      .stats{
+        grid-template-columns:1fr;
+      }
+
+      .hero-main h2,
+      .login-left h2,
+      .onboarding-copy h2{
+        font-size:34px;
+      }
+
+      .section-title h2{
+        font-size:20px;
+      }
+
+      .option-grid,
+      .social-grid,
+      .participants,
+      .vote-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width:520px){
+      .login-layout,
+      .onboarding-wrap{
+        padding:14px;
+      }
+
+      .login-left,
+      .login-card,
+      .onboarding-copy,
+      .onboarding-card{
+        padding:22px;
+      }
+
+      .modal-stats{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Done</div>
+
+  <!-- LOGIN SCREEN -->
+  <section class="screen" id="loginScreen">
+    <div class="login-layout">
+      <div class="login-left glass">
+        <div class="brand-row">
+          <div class="brand-logo">♪</div>
+          <div>
+            <h1>Spotify Neo</h1>
+            <p>AI + Social Music Experience</p>
+          </div>
+        </div>
+
+        <h2>Your music, your <span>mood</span>, your social sound world.</h2>
+        <p>
+          A next-generation Spotify redesign with onboarding, AI playlist help, live collaboration rooms,
+          queue voting, smart personalization, and a polished premium interface.
+        </p>
+
+        <div class="pill-row">
+          <div class="pill">AI Mood DJ</div>
+          <div class="pill">Onboarding Flow</div>
+          <div class="pill">Collab Rooms</div>
+          <div class="pill">Queue Voting</div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-card">
+            <div class="preview-icon">🤖</div>
+            <h4>AI Personalization</h4>
+            <p>Generate songs and themes based on mood, vibe, and intent.</p>
+          </div>
+          <div class="preview-card">
+            <div class="preview-icon">👥</div>
+            <h4>Live Music Rooms</h4>
+            <p>Join synced sessions with chat, voting, and emoji reactions.</p>
+          </div>
+          <div class="preview-card">
+            <div class="preview-icon">✨</div>
+            <h4>Premium Flow</h4>
+            <p>Login, onboarding, dashboard, and collaborative screen in one concept.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card glass">
+        <div class="login-card-top">
+          <div>
+            <h3>Welcome back</h3>
+            <div class="sub">Sign in to start your personalized music experience.</div>
+          </div>
+          <button class="icon-btn" onclick="toggleTheme()" id="loginThemeBtn">🌙</button>
+        </div>
+
+        <div class="auth-group">
+          <label>Email</label>
+          <input class="auth-input" id="loginEmail" type="email" placeholder="Enter your email">
+        </div>
+
+        <div class="auth-group">
+          <label>Password</label>
+          <input class="auth-input" id="loginPassword" type="password" placeholder="Enter your password">
+        </div>
+
+        <div class="auth-row">
+          <label class="check">
+            <input type="checkbox">
+            Remember me
+          </label>
+          <span>Forgot password?</span>
+        </div>
+
+        <button class="btn-primary" style="width:100%; margin-bottom:12px;" onclick="goToOnboarding()">Continue</button>
+        <button class="btn-secondary" style="width:100%;" onclick="fillDemoLogin()">Use Demo Login</button>
+
+        <div class="social-grid">
+          <button class="social-btn">Continue with Google</button>
+          <button class="social-btn">Continue with Apple</button>
+        </div>
+
+        <div class="demo-note">Demo: fill or use demo login, then continue to onboarding.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING SCREEN -->
+  <section class="screen hidden" id="onboardingScreen">
+    <div class="onboarding-wrap">
+      <div class="onboarding-copy glass">
+        <div class="step-tag" id="stepTag">Step 1 of 3</div>
+        <h2 id="onboardingTitle">Choose your <span>listening vibe</span></h2>
+        <p id="onboardingDesc">
+          Tell us how you usually listen so Spotify Neo can personalize your playlists,
+          mood themes, discovery flow, and room recommendations.
+        </p>
+
+        <div class="onboarding-progress">
+          <div class="progress-dot active" id="dot1"></div>
+          <div class="progress-dot" id="dot2"></div>
+          <div class="progress-dot" id="dot3"></div>
+        </div>
+      </div>
+
+      <div class="onboarding-card glass">
+        <div class="section-title">
+          <h2 style="font-size:22px;" id="onboardingCardTitle">Pick your mood style</h2>
+          <a href="#">Personal setup</a>
+        </div>
+
+        <div class="option-grid" id="onboardingOptions">
+          <!-- dynamic -->
+        </div>
+
+        <div class="onboarding-actions">
+          <button class="btn-secondary" onclick="prevOnboarding()" id="prevBtn" disabled>Back</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="skipOnboarding()">Skip</button>
+            <button class="btn-primary" onclick="nextOnboarding()" id="nextBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP DASHBOARD -->
+  <section class="screen hidden" id="appScreen">
+    <div class="app-shell">
+      <aside class="sidebar glass" id="sidebar">
+        <div class="brand">
+          <div class="logo">♪</div>
+          <div>
+            <h1>Spotify Neo</h1>
+            <p>AI + Social Music</p>
+          </div>
+        </div>
+
+        <div class="nav-title">Main</div>
+        <nav class="nav">
+          <a href="#" class="active">🏠 Home</a>
+          <a href="#">🔍 Search</a>
+          <a href="#">🎵 Library</a>
+          <a href="#">🤖 AI DJ</a>
+          <a href="#">🧬 Music DNA</a>
+          <a href="#">🏆 Challenges</a>
+        </nav>
+
+        <div class="nav-title">Social</div>
+        <nav class="nav">
+          <a href="#" onclick="openRoomScreen()">👥 Listen Together</a>
+          <a href="#">🗳 Queue Voting</a>
+          <a href="#">🎉 Live Parties</a>
+          <a href="#">💬 Reactions</a>
+        </nav>
+
+        <div class="side-box glass">
+          <h3>Create your room</h3>
+          <p>Start a synced listening session with voting, chat, and shared queue control.</p>
+          <button class="btn-small-primary" onclick="openRoomScreen()">Open Room</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <div class="search-wrap">
+              <span class="search-icon">🔎</span>
+              <input type="text" id="topSearch" placeholder='Try: "play something chill for studying"' oninput="smartSearch()">
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <button class="icon-btn" onclick="showToast('Notifications opened')">🔔</button>
+            <button class="icon-btn" onclick="toggleTheme()" id="appThemeBtn">🌙</button>
+            <button class="icon-btn" onclick="openRoomScreen()">👥</button>
+            <div class="profile-pill">
+              <div class="avatar" id="userAvatar">S</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;" id="userName">Simran</div>
+                <div style="font-size:11px;color:var(--muted);">Level 12 Listener</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="hero-main glass">
+            <div class="tiny-tag">Next-Gen Spotify Concept</div>
+            <h2>Music that <span id="heroMoodText">understands you in real time</span></h2>
+            <p id="heroDescription">
+              A redesigned Spotify experience with AI mood DJ, collaboration rooms, playlist naming,
+              queue voting, and a personalized music interface built around your vibe.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="showToast('Now playing')">Start Listening</button>
+              <button class="btn-secondary" onclick="openRoomScreen()">Open Collaborative Room</button>
+            </div>
+
+            <div class="chips">
+              <button class="chip" onclick="setMood('happy')">😊 Happy</button>
+              <button class="chip" onclick="setMood('sad')">🌧 Sad + Rain</button>
+              <button class="chip" onclick="setMood('focus')">📚 Study</button>
+              <button class="chip" onclick="setMood('gym')">💪 Workout</button>
+              <button class="chip" onclick="setMood('chill')">😌 Chill</button>
+            </div>
+
+            <div class="status-badge" id="statusBadge">Current AI Mood: Chill Listener</div>
+          </div>
+
+          <div class="hero-side">
+            <div class="panel glass">
+              <p>Now Playing</p>
+              <h3 id="nowPlayingTitle">Midnight Rain</h3>
+              <span id="nowPlayingArtist">Taylor Swift</span>
+              <div class="wave">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <p>AI Playlist Name</p>
+              <h3 id="playlistNameIdea">Velvet Study Drift</h3>
+              <span id="playlistNameSub">Generated from your vibe</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="stat-card glass">
+            <div class="stat-label">Listening Streak</div>
+            <div class="stat-value">17</div>
+            <div class="stat-sub">Daily streak maintained</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-label">Music Badges</div>
+            <div class="stat-value">8</div>
+            <div class="stat-sub">Early Listener • Genre Explorer</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-label">Monthly Wrapped</div>
+            <div class="stat-value">42h</div>
+            <div class="stat-sub">Listening this month</div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-label">Live Rooms</div>
+            <div class="stat-value">3</div>
+            <div class="stat-sub">Active collaborative spaces</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">
+            <h2>Mood DJ</h2>
+            <a href="#">Interactive themes</a>
+          </div>
+
+          <div class="mood-grid">
+            <div class="mood-card mood-happy" onclick="setMood('happy', this)">
+              <h3>Happy</h3>
+              <p>Bright visuals and feel-good recommendations for positive energy.</p>
+            </div>
+            <div class="mood-card mood-sad" onclick="setMood('sad', this)">
+              <h3>Sad + Rain</h3>
+              <p>Reflective songs, soft UI tones, and emotional AI naming.</p>
+            </div>
+            <div class="mood-card mood-focus" onclick="setMood('focus', this)">
+              <h3>Focus</h3>
+              <p>Minimal distraction and smart study playlist suggestions.</p>
+            </div>
+            <div class="mood-card mood-gym" onclick="setMood('gym', this)">
+              <h3>Workout</h3>
+              <p>High-energy tracks, strong gradients, and motivation-first UX.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section grid-2">
+          <div class="card glass">
+            <div class="section-title" style="margin-bottom:8px;">
+              <h2 style="font-size:22px;">AI Playlist Generator</h2>
+              <a href="#">Mood DJ</a>
+            </div>
+
+            <label style="display:block;margin-bottom:8px;font-size:14px;">Describe mood / emoji</label>
+            <input class="field" type="text" id="moodInput" placeholder='Example: 😌 chill for studying'>
+
+            <label style="display:block;margin:14px 0 8px;font-size:14px;">Genre</label>
+            <select class="select" id="genreSelect">
+              <option>Lo-fi</option>
+              <option>Pop</option>
+              <option>Indie</option>
+              <option>Bollywood</option>
+              <option>Electronic</option>
+            </select>
+
+            <label style="display:block;margin:14px 0 8px;font-size:14px;">Playlist Name Style</label>
+            <select class="select" id="nameStyleSelect">
+              <option>Poetic</option>
+              <option>Minimal</option>
+              <option>Cool</option>
+              <option>Cinematic</option>
+            </select>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+              <button class="btn-primary" onclick="generatePlaylist()">Generate Playlist</button>
+              <button class="btn-secondary" onclick="showToast('Voice search demo activated')">Voice Search</button>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <div class="playlist-top">
+              <h2 style="font-size:22px;" id="playlistHeading">AI Suggested Mix</h2>
+              <small id="playlistSummary">5 songs • Smart vibe match</small>
+            </div>
+
+            <input class="playlist-filter" id="playlistFilter" placeholder="Filter songs..." oninput="filterPlaylist()">
+
+            <ul class="playlist-list" id="playlistList"></ul>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">
+            <h2>Recently Played</h2>
+            <a href="#">Always visible</a>
+          </div>
+
+          <div class="recent-grid">
+            <div class="recent-card glass" onclick="openQuickModal('Rainy Night Mix','Neo Curated','A reflective rainy playlist with cinematic emotion.','🌧️')">
+              <div class="cover">🌧️</div>
+              <h4>Rainy Night Mix</h4>
+              <p>Emotional • 42 min</p>
+            </div>
+            <div class="recent-card glass" onclick="openQuickModal('Deep Focus Flow','LoFi Lab','A focus-first study experience with smooth instrumentals.','📚')">
+              <div class="cover">📚</div>
+              <h4>Deep Focus Flow</h4>
+              <p>Study • 58 min</p>
+            </div>
+            <div class="recent-card glass" onclick="openQuickModal('Glow Run Boost','Energy X','Fast-paced tracks for workouts and running.','💪')">
+              <div class="cover">💪</div>
+              <h4>Glow Run Boost</h4>
+              <p>Workout • 35 min</p>
+            </div>
+            <div class="recent-card glass" onclick="openQuickModal('Morning Bloom','Sunny Beats','Warm songs for a fresh positive start.','☀️')">
+              <div class="cover">☀️</div>
+              <h4>Morning Bloom</h4>
+              <p>Positive • 29 min</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- COLLAB ROOM SCREEN -->
+  <section class="screen hidden" id="roomScreen">
+    <div class="room-wrap">
+      <div class="room-topbar">
+        <div class="room-title">
+          <h2>Night Drive Club</h2>
+          <p>Collaborative listening room with synced playback, chat, queue voting, and live reactions.</p>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="goToDashboard()">← Back to Dashboard</button>
+          <button class="icon-btn" onclick="toggleTheme()">🌙</button>
+          <button class="btn-primary" onclick="showToast('Invite link copied')">Invite Friends</button>
+        </div>
+      </div>
+
+      <div class="room-layout">
+        <div class="room-main-card glass">
+          <div class="section-title">
+            <h2 style="font-size:22px;">Now Playing in Room</h2>
+            <a href="#">Synced playback</a>
+          </div>
+
+          <div class="room-now">
+            <div class="room-cover">🌙</div>
+            <div>
+              <h3 id="roomSongTitle">Afterglow Drive</h3>
+              <p id="roomSongArtist">Neon Miles • 18 listeners connected</p>
+
+              <div class="room-controls">
+                <button class="btn-primary" onclick="showToast('Room playback resumed')">▶ Play</button>
+                <button class="btn-secondary" onclick="showToast('Room playback paused')">⏸ Pause</button>
+                <button class="btn-secondary" onclick="showToast('Song skipped by host')">⏭ Skip</button>
+                <button class="btn-secondary" onclick="showToast('Queue opened')">🗂 View Queue</button>
+              </div>
+
+              <div class="wave" style="height:76px; margin-top:20px;">
+                <span style="height:24px;"></span>
+                <span style="height:48px;"></span>
+                <span style="height:70px;"></span>
+                <span style="height:38px;"></span>
+                <span style="height:60px;"></span>
+                <span style="height:30px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:6px;">
+            <h2 style="font-size:22px;">Collaborative Queue Voting</h2>
+            <a href="#">Vote next</a>
+          </div>
+
+          <div class="vote-grid">
+            <div class="vote-card">
+              <h4>Midnight Letters</h4>
+              <p>Neo Notes • Emotional indie</p>
+              <div class="vote-bar"><span style="width:74%;"></span></div>
+              <button class="btn-small-primary" onclick="voteSong('Midnight Letters')">Vote</button>
+            </div>
+
+            <div class="vote-card">
+              <h4>Moonlit Signals</h4>
+              <p>Night Atlas • Chill drive</p>
+              <div class="vote-bar"><span style="width:56%;"></span></div>
+              <button class="btn-small-primary" onclick="voteSong('Moonlit Signals')">Vote</button>
+            </div>
+
+            <div class="vote-card">
+              <h4>Blue Window Nights</h4>
+              <p>Skyline Echo • Reflective</p>
+              <div class="vote-bar"><span style="width:39%;"></span></div>
+              <button class="btn-small-primary" onclick="voteSong('Blue Window Nights')">Vote</button>
+            </div>
+
+            <div class="vote-card">
+              <h4>Velvet Distance</h4>
+              <p>Sky Fade • Night vibe</p>
+              <div class="vote-bar"><span style="width:61%;"></span></div>
+              <button class="btn-small-primary" onclick="voteSong('Velvet Distance')">Vote</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:18px;">
+          <div class="chat-card glass">
+            <div class="section-title">
+              <h2 style="font-size:22px;">Live Chat</h2>
+              <a href="#">Room chat</a>
+            </div>
+
+            <div class="chat-list" id="chatList">
+              <div class="chat-msg">
+                <strong>Rahul</strong>
+                <span>This transition is so smooth 🔥</span>
+              </div>
+              <div class="chat-msg">
+                <strong>Simran</strong>
+                <span>Vote Midnight Letters next 💙</span>
+              </div>
+              <div class="chat-msg">
+                <strong>Aditi</strong>
+                <span>The vibe is perfect for a late-night drive 🌙</span>
+              </div>
+            </div>
+
+            <div class="chat-input-row">
+              <input id="chatInput" type="text" placeholder="Type a message...">
+              <button class="btn-small-primary" onclick="sendChat()">Send</button>
+            </div>
+          </div>
+
+          <div class="room-side-card glass">
+            <div class="section-title">
+              <h2 style="font-size:22px;">Participants</h2>
+              <a href="#">18 online</a>
+            </div>
+
+            <div class="participants">
+              <div class="participant">
+                <div class="mini-avatar">S</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Simran</div>
+                  <div style="font-size:11px;color:var(--muted);">Host</div>
+                </div>
+              </div>
+              <div class="participant">
+                <div class="mini-avatar">R</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Rahul</div>
+                  <div style="font-size:11px;color:var(--muted);">Listening</div>
+                </div>
+              </div>
+              <div class="participant">
+                <div class="mini-avatar">A</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Aditi</div>
+                  <div style="font-size:11px;color:var(--muted);">Voting</div>
+                </div>
+              </div>
+              <div class="participant">
+                <div class="mini-avatar">N</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Neha</div>
+                  <div style="font-size:11px;color:var(--muted);">Reacting</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top:16px;">
+              <h2 style="font-size:22px;">Live Reactions</h2>
+              <a href="#">Floating emoji</a>
+            </div>
+
+            <div class="reaction-cloud">
+              <div class="reaction-bubble">🔥 8</div>
+              <div class="reaction-bubble">💙 5</div>
+              <div class="reaction-bubble">😭 3</div>
+              <div class="reaction-bubble">⚡ 6</div>
+              <div class="reaction-bubble">🌙 4</div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+              <button class="btn-secondary" onclick="sendReaction('🔥')">🔥 React</button>
+              <button class="btn-secondary" onclick="sendReaction('💙')">💙 React</button>
+              <button class="btn-secondary" onclick="sendReaction('⚡')">⚡ React</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI PLAYER -->
+  <div class="mini-player glass hidden" id="miniPlayer">
+    <div class="player-left">
+      <div class="player-cover">♪</div>
+      <div class="player-text">
+        <h4 id="playerSong">Midnight Rain</h4>
+        <p id="playerArtist">Taylor Swift</p>
+      </div>
+    </div>
+
+    <div class="player-center">
+      <button class="control-btn">⏮</button>
+      <button class="control-btn play-main" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="control-btn">⏭</button>
+    </div>
+
+    <div class="player-right">
+      <div class="volume-box">
+        <span>🔊</span>
+        <input class="volume-slider" type="range" min="0" max="100" value="70">
+      </div>
+    </div>
+  </div>
+
+  <!-- SONG MODAL -->
+  <div class="song-modal" id="songModal" onclick="closeModalOutside(event)">
+    <div class="song-modal-content glass">
+      <button class="close-modal" onclick="closeSongModal()">✕</button>
+
+      <div class="modal-grid">
+        <div class="modal-cover" id="modalCover">♪</div>
+
+        <div class="modal-info">
+          <h2 id="modalSongTitle">Midnight Rain</h2>
+          <div class="artist" id="modalSongArtist">Taylor Swift</div>
+
+          <div class="modal-tags">
+            <div class="modal-tag" id="modalGenre">Genre: Pop</div>
+            <div class="modal-tag" id="modalMood">Mood: Emotional</div>
+            <div class="modal-tag" id="modalDuration">Duration: 3:45</div>
+          </div>
+
+          <p class="modal-desc" id="modalDesc">
+            A premium modal for song details, context, mood, and listening insights.
+          </p>
+
+          <div class="modal-actions">
+            <button class="btn-primary" onclick="modalPlay()">Play Song</button>
+            <button class="btn-secondary" onclick="showToast('Added to queue')">Add to Queue</button>
+          </div>
+
+          <div class="modal-stats">
+            <div class="modal-stat">
+              <strong id="modalEnergy">78%</strong>
+              <span>Emotion Score</span>
+            </div>
+            <div class="modal-stat">
+              <strong id="modalPopularity">9.1</strong>
+              <span>Popularity</span>
+            </div>
+            <div class="modal-stat">
+              <strong id="modalReplay">32K</strong>
+              <span>Replays</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTheme = localStorage.getItem("neoTheme") || "dark";
+    let isPlaying = false;
+    let onboardingStep = 0;
+
+    const onboardingData = [
+      {
+        tag: "Step 1 of 3",
+        title: "Choose your <span>listening vibe</span>",
+        desc: "Tell us how you usually listen so Spotify Neo can personalize your playlists, mood themes, and recommendations.",
+        cardTitle: "Pick your mood style",
+        options: [
+          ["Chill Listener", "Relaxed, soft, and evening-friendly discovery."],
+          ["Focus Listener", "Study, coding, and concentration-first playlists."],
+          ["Emotional Explorer", "Reflective music and deeper lyrical moods."],
+          ["Energy Booster", "Workout and fast-paced motivation."]
+        ]
+      },
+      {
+        tag: "Step 2 of 3",
+        title: "Set your <span>music personality</span>",
+        desc: "We use this to shape your AI playlists, vibe labels, and room suggestions.",
+        cardTitle: "Pick a discovery style",
+        options: [
+          ["Safe Picks", "Mostly recommendations close to your taste."],
+          ["Balanced Mix", "A mix of familiar tracks and fresh discoveries."],
+          ["Experimental", "Try more genres, moods, and uncommon artists."],
+          ["Social Discovery", "Prioritize what friends and rooms are playing."]
+        ]
+      },
+      {
+        tag: "Step 3 of 3",
+        title: "Enable your <span>social music flow</span>",
+        desc: "Choose how collaborative you want your listening experience to be.",
+        cardTitle: "Choose room preferences",
+        options: [
+          ["Private Only", "Only join rooms you create or are invited to."],
+          ["Friends Rooms", "See listening rooms from friends and contacts."],
+          ["Public Parties", "Discover themed public listening sessions."],
+          ["Queue Voting On", "Let others vote on what plays next."]
+        ]
+      }
+    ];
+
+    let songs = [
+      {title:"Raindrop Memories", artist:"Neo Curated", time:"3:45", genre:"Lo-fi", mood:"Emotional", desc:"A rainy and reflective mood-based track.", icon:"🌧️"},
+      {title:"Blue Window Nights", artist:"Skyline Echo", time:"4:10", genre:"Indie", mood:"Melancholy", desc:"Late-night emotional depth with a cinematic feel.", icon:"🌙"},
+      {title:"Silent Hearts", artist:"Aurora Lane", time:"2:58", genre:"Pop", mood:"Nostalgic", desc:"A gentle nostalgic track with soft lyric emotion.", icon:"💙"},
+      {title:"Soft Skies", artist:"LoFi Lab", time:"3:20", genre:"Lo-fi", mood:"Calm", desc:"A soft focus-friendly instrumental blend.", icon:"☁️"},
+      {title:"Midnight Letters", artist:"Neon Notes", time:"4:01", genre:"Indie", mood:"Reflective", desc:"A moody song with personal storytelling.", icon:"✉️"}
+    ];
+
+    function showToast(message){
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function applyTheme(theme){
+      const buttons = [
+        document.getElementById("loginThemeBtn"),
+        document.getElementById("appThemeBtn")
+      ];
+
+      if(theme === "light"){
+        document.body.classList.add("light-theme");
+        buttons.forEach(btn => { if(btn) btn.textContent = "☀"; });
+        localStorage.setItem("neoTheme","light");
+        currentTheme = "light";
+      } else {
+        document.body.classList.remove("light-theme");
+        buttons.forEach(btn => { if(btn) btn.textContent = "🌙"; });
+        localStorage.setItem("neoTheme","dark");
+        currentTheme = "dark";
+      }
+    }
+
+    function toggleTheme(){
+      if(currentTheme === "dark"){
+        applyTheme("light");
+        showToast("Light theme enabled");
+      } else {
+        applyTheme("dark");
+        showToast("Dark theme enabled");
+      }
+    }
+
+    function fillDemoLogin(){
+      document.getElementById("loginEmail").value = "simran@spotifyneo.com";
+      document.getElementById("loginPassword").value = "123456";
+      showToast("Demo credentials filled");
+    }
+
+    function goToOnboarding(){
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+
+      if(!email || !password){
+        showToast("Please fill email and password");
+        return;
+      }
+
+      const name = email.split("@")[0] || "User";
+      document.getElementById("userName").textContent = capitalize(name);
+      document.getElementById("userAvatar").textContent = name.charAt(0).toUpperCase();
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("onboardingScreen").classList.remove("hidden");
+      renderOnboarding();
+      showToast("Welcome to onboarding");
+    }
+
+    function renderOnboarding(){
+      const data = onboardingData[onboardingStep];
+      document.getElementById("stepTag").textContent = data.tag;
+      document.getElementById("onboardingTitle").innerHTML = data.title;
+      document.getElementById("onboardingDesc").textContent = data.desc;
+      document.getElementById("onboardingCardTitle").textContent = data.cardTitle;
+
+      document.getElementById("dot1").classList.toggle("active", onboardingStep >= 0);
+      document.getElementById("dot2").classList.toggle("active", onboardingStep >= 1);
+      document.getElementById("dot3").classList.toggle("active", onboardingStep >= 2);
+
+      document.getElementById("prevBtn").disabled = onboardingStep === 0;
+      document.getElementById("nextBtn").textContent = onboardingStep === 2 ? "Finish" : "Next";
+
+      const options = document.getElementById("onboardingOptions");
+      options.innerHTML = "";
+      data.options.forEach(([title, desc], i) => {
+        const div = document.createElement("div");
+        div.className = "option-card";
+        div.innerHTML = `<h4>${title}</h4><p>${desc}</p>`;
+        div.onclick = () => {
+          document.querySelectorAll(".option-card").forEach(card => card.classList.remove("active"));
+          div.classList.add("active");
+          showToast(title + " selected");
+        };
+        if(i === 0) div.classList.add("active");
+        options.appendChild(div);
+      });
+    }
+
+    function nextOnboarding(){
+      if(onboardingStep < 2){
+        onboardingStep++;
+        renderOnboarding();
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function prevOnboarding(){
+      if(onboardingStep > 0){
+        onboardingStep--;
+        renderOnboarding();
+      }
+    }
+
+    function skipOnboarding(){
+      finishOnboarding();
+    }
+
+    function finishOnboarding(){
+      document.getElementById("onboardingScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("miniPlayer").classList.remove("hidden");
+      renderPlaylist(songs);
+      setMood("chill");
+      showToast("Setup complete");
+    }
+
+    function goToDashboard(){
+      document.getElementById("roomScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("miniPlayer").classList.remove("hidden");
+    }
+
+    function openRoomScreen(){
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("roomScreen").classList.remove("hidden");
+      document.getElementById("miniPlayer").classList.add("hidden");
+      showToast("Collaborative room opened");
+    }
+
+    function capitalize(str){
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function toggleSidebar(){
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function renderPlaylist(list){
+      const ul = document.getElementById("playlistList");
+      ul.innerHTML = "";
+      list.forEach((song, index) => {
+        const li = document.createElement("li");
+        li.className = "playlist-item";
+        li.innerHTML = `
+          <div class="song-left" onclick="openSongModal(${index})">
+            <div class="song-index">${String(index + 1).padStart(2,"0")}</div>
+            <div class="song-meta">
+              <strong>${song.title}</strong>
+              <span>${song.artist}</span>
+            </div>
+          </div>
+          <div class="song-right">
+            <button class="heart-btn" onclick="toggleLike(event,this)">♡</button>
+            <div class="song-time">${song.time}</div>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function toggleLike(e, btn){
+      e.stopPropagation();
+      btn.classList.toggle("active");
+      btn.textContent = btn.classList.contains("active") ? "♥" : "♡";
+      showToast(btn.classList.contains("active") ? "Added to liked songs" : "Removed from liked songs");
+    }
+
+    function smartSearch(){
+      const val = document.getElementById("topSearch").value.toLowerCase();
+      if(val.includes("study") || val.includes("focus")) setMood("focus");
+      else if(val.includes("chill")) setMood("chill");
+      else if(val.includes("happy")) setMood("happy");
+      else if(val.includes("sad") || val.includes("rain")) setMood("sad");
+      else if(val.includes("workout") || val.includes("gym")) setMood("gym");
+    }
+
+    function setMood(type, element){
+      const hero = document.getElementById("heroMoodText");
+      const desc = document.getElementById("heroDescription");
+      const badge = document.getElementById("statusBadge");
+      const title = document.getElementById("nowPlayingTitle");
+      const artist = document.getElementById("nowPlayingArtist");
+      const playlistIdea = document.getElementById("playlistNameIdea");
+
+      document.querySelectorAll(".mood-card").forEach(card => card.classList.remove("active"));
+      if(element) element.classList.add("active");
+
+      if(type === "happy"){
+        hero.textContent = "makes happiness feel brighter";
+        desc.textContent = "A cheerful interface with feel-good recommendations, energetic warmth, and playful micro-interactions.";
+        badge.textContent = "Current AI Mood: Happy Listener";
+        title.textContent = "Golden Daylight";
+        artist.textContent = "Sunny Beats";
+        playlistIdea.textContent = "Sunlit Motion";
+      } else if(type === "sad"){
+        hero.textContent = "understands your emotions";
+        desc.textContent = "Rainy visuals, emotional song discovery, and more reflective playlist suggestions for quiet moments.";
+        badge.textContent = "Current AI Mood: Reflective Listener";
+        title.textContent = "Midnight Rain";
+        artist.textContent = "Taylor Swift";
+        playlistIdea.textContent = "Blue Window Letters";
+      } else if(type === "focus"){
+        hero.textContent = "keeps your concentration steady";
+        desc.textContent = "Minimal distraction, deeper focus vibes, and smarter study playlist logic for productivity sessions.";
+        badge.textContent = "Current AI Mood: Focus Listener";
+        title.textContent = "Deep Work Flow";
+        artist.textContent = "LoFi Lab";
+        playlistIdea.textContent = "Velvet Study Drift";
+      } else if(type === "gym"){
+        hero.textContent = "pushes your energy higher";
+        desc.textContent = "Bold gradients, faster playlist matching, and stronger workout motivation with power-driven visuals.";
+        badge.textContent = "Current AI Mood: Power Listener";
+        title.textContent = "Push Harder";
+        artist.textContent = "Energy X";
+        playlistIdea.textContent = "Adrenaline Bloom";
+      } else {
+        hero.textContent = "keeps everything calm and smooth";
+        desc.textContent = "Soft colors, relaxed interactions, and chill-first song suggestions made for peaceful browsing.";
+        badge.textContent = "Current AI Mood: Chill Listener";
+        title.textContent = "Soft Skies";
+        artist.textContent = "LoFi Lab";
+        playlistIdea.textContent = "Quiet Neon Drift";
+      }
+
+      document.getElementById("playerSong").textContent = title.textContent;
+      document.getElementById("playerArtist").textContent = artist.textContent;
+    }
+
+    function generatePlaylist(){
+      const mood = document.getElementById("moodInput").value.toLowerCase();
+      const genre = document.getElementById("genreSelect").value;
+      const style = document.getElementById("nameStyleSelect").value;
+
+      if(mood.includes("study") || mood.includes("focus")){
+        songs = [
+          {title:"Deep Focus Drift", artist:"LoFi Lab", time:"4:30", genre:genre, mood:"Focused", desc:"A smooth low-distraction instrumental for concentration.", icon:"📚"},
+          {title:"Quiet Mind", artist:"Still Room", time:"3:55", genre:genre, mood:"Calm", desc:"A calm tune built for study and quiet work.", icon:"🧠"},
+          {title:"Code and Coffee", artist:"Studio 404", time:"3:44", genre:genre, mood:"Productive", desc:"A cozy track for coding and deep work.", icon:"💻"},
+          {title:"Brain Waves", artist:"Alpha Sound", time:"4:11", genre:genre, mood:"Focused", desc:"Clean rhythm and subtle texture for productivity.", icon:"🌊"},
+          {title:"Still Motion", artist:"Mindset", time:"3:33", genre:genre, mood:"Control", desc:"A steady song with controlled energy.", icon:"🎯"}
+        ];
+        document.getElementById("playlistNameIdea").textContent = style === "Poetic" ? "Velvet Study Drift" : style === "Minimal" ? "Focus Set" : style === "Cool" ? "Code Mode" : "Silent Motion";
+      } else if(mood.includes("sad") || mood.includes("rain")){
+        songs = [
+          {title:"Raindrop Memories", artist:"Neo Curated", time:"3:45", genre:genre, mood:"Emotional", desc:"A rainy and reflective mood-based track.", icon:"🌧️"},
+          {title:"Blue Window Nights", artist:"Skyline Echo", time:"4:10", genre:genre, mood:"Melancholy", desc:"Late-night emotional depth with a cinematic feel.", icon:"🌙"},
+          {title:"Silent Hearts", artist:"Aurora Lane", time:"2:58", genre:genre, mood:"Nostalgic", desc:"A gentle nostalgic track with soft lyric emotion.", icon:"💙"},
+          {title:"Soft Skies", artist:"LoFi Lab", time:"3:20", genre:genre, mood:"Calm", desc:"A soft focus-friendly instrumental blend.", icon:"☁️"},
+          {title:"Midnight Letters", artist:"Neon Notes", time:"4:01", genre:genre, mood:"Reflective", desc:"A moody song with personal storytelling.", icon:"✉️"}
+        ];
+        document.getElementById("playlistNameIdea").textContent = style === "Poetic" ? "Blue Window Letters" : style === "Minimal" ? "Rain Set" : style === "Cool" ? "After Rain" : "Midnight Cinema";
+      } else if(mood.includes("happy")){
+        songs = [
+          {title:"Sunshine Avenue", artist:"Sunny Beats", time:"3:14", genre:genre, mood:"Happy", desc:"A warm and positive song for uplifting vibes.", icon:"☀️"},
+          {title:"Good Vibes Only", artist:"Glow Mode", time:"2:56", genre:genre, mood:"Energetic", desc:"A cheerful track with strong positivity.", icon:"😊"},
+          {title:"Dancing Clouds", artist:"Nova Pop", time:"3:40", genre:genre, mood:"Joyful", desc:"A playful and lively song for happy moods.", icon:"💃"},
+          {title:"Bright Side Beats", artist:"Colorwave", time:"3:18", genre:genre, mood:"Feel-good", desc:"A bright rhythm-driven pop track.", icon:"🌈"},
+          {title:"Golden Smile", artist:"Happy Lane", time:"2:49", genre:genre, mood:"Optimistic", desc:"A cheerful and sunny listening experience.", icon:"✨"}
+        ];
+        document.getElementById("playlistNameIdea").textContent = style === "Poetic" ? "Sunlit Motion" : style === "Minimal" ? "Happy Set" : style === "Cool" ? "Glow Hour" : "Golden Weekend";
+      } else if(mood.includes("workout") || mood.includes("gym")){
+        songs = [
+          {title:"Power Rush", artist:"Energy X", time:"3:12", genre:genre, mood:"Energetic", desc:"A strong upbeat song for gym sessions.", icon:"💪"},
+          {title:"No Limits", artist:"Velocity", time:"3:48", genre:genre, mood:"Power", desc:"An intense high-speed workout track.", icon:"🔥"},
+          {title:"Burn Mode", artist:"Pulse Fit", time:"2:59", genre:genre, mood:"Aggressive", desc:"Fast and powerful rhythm to push performance.", icon:"⚡"},
+          {title:"Final Rep", artist:"Iron Sound", time:"3:26", genre:genre, mood:"Driven", desc:"A motivating track for the last push.", icon:"🏋️"},
+          {title:"Lift Higher", artist:"Strength Beat", time:"3:37", genre:genre, mood:"Confident", desc:"A bold anthem for confidence and momentum.", icon:"🚀"}
+        ];
+        document.getElementById("playlistNameIdea").textContent = style === "Poetic" ? "Adrenaline Bloom" : style === "Minimal" ? "Gym Set" : style === "Cool" ? "Beast Mode" : "Power Sequence";
+      } else {
+        songs = [
+          {title:"Moonlit Signals", artist:"Night Atlas", time:"3:32", genre:genre, mood:"Chill", desc:"A calm late-night track with atmospheric energy.", icon:"🌙"},
+          {title:"Afterglow Drive", artist:"Neon Miles", time:"3:58", genre:genre, mood:"Smooth", desc:"A night drive song with modern chill textures.", icon:"🚗"},
+          {title:"Quiet Horizon", artist:"Soft Current", time:"4:02", genre:genre, mood:"Calm", desc:"A gentle ambient piece for peace and flow.", icon:"🌊"},
+          {title:"Neon Silence", artist:"Glass City", time:"3:27", genre:genre, mood:"Chill", desc:"Minimal vocals and dreamy synth layers.", icon:"💫"},
+          {title:"Velvet Distance", artist:"Sky Fade", time:"3:49", genre:genre, mood:"Relaxed", desc:"Smooth, elegant, and ideal for evening listening.", icon:"✨"}
+        ];
+        document.getElementById("playlistNameIdea").textContent = style === "Poetic" ? "Quiet Neon Drift" : style === "Minimal" ? "Chill Set" : style === "Cool" ? "Late Vibes" : "Neon Horizons";
+      }
+
+      document.getElementById("playlistHeading").textContent = genre + " • AI Mix";
+      document.getElementById("playlistSummary").textContent = songs.length + " songs • smart vibe match";
+      renderPlaylist(songs);
+      showToast("AI playlist generated");
+    }
+
+    function filterPlaylist(){
+      const q = document.getElementById("playlistFilter").value.toLowerCase();
+      const filtered = songs.filter(song =>
+        song.title.toLowerCase().includes(q) ||
+        song.artist.toLowerCase().includes(q) ||
+        song.mood.toLowerCase().includes(q)
+      );
+      renderPlaylist(filtered);
+    }
+
+    function openSongModal(index){
+      const song = songs[index];
+      if(!song) return;
+
+      document.getElementById("modalCover").textContent = song.icon || "♪";
+      document.getElementById("modalSongTitle").textContent = song.title;
+      document.getElementById("modalSongArtist").textContent = song.artist;
+      document.getElementById("modalGenre").textContent = "Genre: " + song.genre;
+      document.getElementById("modalMood").textContent = "Mood: " + song.mood;
+      document.getElementById("modalDuration").textContent = "Duration: " + song.time;
+      document.getElementById("modalDesc").textContent = song.desc;
+      document.getElementById("modalEnergy").textContent = Math.floor(Math.random()*20 + 75) + "%";
+      document.getElementById("modalPopularity").textContent = (Math.random()*2 + 8).toFixed(1);
+      document.getElementById("modalReplay").textContent = Math.floor(Math.random()*70 + 20) + "K";
+      document.getElementById("songModal").classList.add("show");
+    }
+
+    function openQuickModal(title, artist, desc, icon){
+      document.getElementById("modalCover").textContent = icon;
+      document.getElementById("modalSongTitle").textContent = title;
+      document.getElementById("modalSongArtist").textContent = artist;
+      document.getElementById("modalGenre").textContent = "Genre: Mixed";
+      document.getElementById("modalMood").textContent = "Mood: Personalized";
+      document.getElementById("modalDuration").textContent = "Duration: Curated";
+      document.getElementById("modalDesc").textContent = desc;
+      document.getElementById("modalEnergy").textContent = "81%";
+      document.getElementById("modalPopularity").textContent = "9.0";
+      document.getElementById("modalReplay").textContent = "41K";
+      document.getElementById("songModal").classList.add("show");
+    }
+
+    function closeSongModal(){
+      document.getElementById("songModal").classList.remove("show");
+    }
+
+    function closeModalOutside(e){
+      if(e.target.id === "songModal") closeSongModal();
+    }
+
+    function modalPlay(){
+      const title = document.getElementById("modalSongTitle").textContent;
+      const artist = document.getElementById("modalSongArtist").textContent;
+      document.getElementById("playerSong").textContent = title;
+      document.getElementById("playerArtist").textContent = artist;
+      document.getElementById("nowPlayingTitle").textContent = title;
+      document.getElementById("nowPlayingArtist").textContent = artist;
+      showToast(title + " added to player");
+      closeSongModal();
+    }
+
+    function togglePlay(){
+      isPlaying = !isPlaying;
+      document.getElementById("playBtn").textContent = isPlaying ? "❚❚" : "▶";
+      showToast(isPlaying ? "Music playing" : "Music paused");
+    }
+
+    function voteSong(name){
+      showToast("You voted for " + name);
+    }
+
+    function sendChat(){
+      const input = document.getElementById("chatInput");
+      const value = input.value.trim();
+      if(!value){
+        showToast("Type a message first");
+        return;
+      }
+
+      const msg = document.createElement("div");
+      msg.className = "chat-msg";
+      msg.innerHTML = `<strong>Simran</strong><span>${value}</span>`;
+      document.getElementById("chatList").appendChild(msg);
+      input.value = "";
+      showToast("Message sent");
+    }
+
+    function sendReaction(emoji){
+      showToast("Reaction sent " + emoji);
+    }
+
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape") closeSongModal();
+    });
+
+    applyTheme(currentTheme);
+  </script>
+</body>
+</html>
